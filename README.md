@@ -23,11 +23,12 @@
 - Korotkoff-Töne über den Browser (Web Audio API, synthetisiert)
 - Nadel zuckt bei jedem Herzschlag — kein digitaler Zahlenwert sichtbar
 - Variabler Herzrhythmus (55–95 bpm) pro Messung
-- 26 Blutdruckwerte aus allen Bereichen (normal bis hypertensiv III)
+- 42 Blutdruckwerte im 2-mmHg-Raster, von hypoton über normal bis Hypertonie Grad 3, inkl. isolierter systolischer Hypertonie
+- Realistisches Ablassen mit konstant 2,5 mmHg/s; nach dem letzten Ton öffnet das Ventil (Schnellablass) – eine Messung dauert ca. 30–35 s, bei großer Blutdruckamplitude bis knapp 60 s
 - Adaptives Wiederholen: schwierige Werte erscheinen häufiger (gewichtete Zufallsauswahl, persistent via localStorage)
-- Auskultatorische Lücke: bei hypertensiven Werten mit ~35 % Wahrscheinlichkeit simuliert
-- Sofortige Auswertung mit Toleranzbereich ±8 mmHg
-- Normwerte-Popover (ESH/ESC 2018) direkt in der Ergebnisansicht
+- Auskultatorische Lücke: bei hypertensiven Werten mit ~35 % Wahrscheinlichkeit simuliert; wurde eine Lücke simuliert, erklärt das Ergebnis sie (Druckbereich, Radialispuls-Tipp)
+- Sofortige Auswertung mit Toleranzbereich ±8 mmHg: pro Wert Abweichung in mmHg, dazu Sitzungsverlauf
+- Normwerte-Popover direkt in der Ergebnisansicht: Einteilung wie in den Pflege-Lehrbüchern und der NVL Hypertonie 2023 (ESH/ESC 2018), ergänzt um Hypotonie-Richtwert, isolierte systolische Hypertonie und einen Hinweis auf die ESC-Leitlinie 2024
 - Session-Score über mehrere Messungen
 
 ## Didaktisches Konzept

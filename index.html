@@ -425,7 +425,7 @@ html.dark .res-row.ok .d, html.dark .res-row.bad .d { filter: brightness(1.6); }
   <!-- Info -->
   <div class="learn-card" id="learn-card">
     <button class="learn-card-close" id="learn-close" aria-label="Hinweis schließen">✕</button>
-    Drücke <strong>„Start"</strong> – Manschette pumpt auf, dann langsam ab. Höre auf die Korotkoff-Töne: <strong>Erster Ton = systolisch · Letzter Ton = diastolisch.</strong> Werte von der Skala ablesen und eingeben. <em>Lautstärke am Gerät aufdrehen!</em>
+    Drücke <strong>„Messung starten“</strong> – die Manschette pumpt auf, dann wird langsam Luft abgelassen. Höre auf die Korotkoff-Töne: <strong>Erster Ton = systolisch · Letzter Ton = diastolisch.</strong> Bei hohem Blutdruck setzen die Töne manchmal kurz aus (auskultatorische Lücke) – systolisch bleibt trotzdem der allererste Ton. Werte von der Skala ablesen und eingeben. <em>Lautstärke am Gerät aufdrehen!</em>
   </div>
 
 
@@ -672,22 +672,6 @@ html.dark .res-row.ok .d, html.dark .res-row.bad .d { filter: brightness(1.6); }
     $('needle-group').setAttribute('transform', `rotate(${angle} 150 140)`);
   }
 
-  function animateTo(target, durationMs, onDone) {
-    cancelAnimationFrame(animFrame);
-    const start = displayPressure;
-    const startTime = performance.now();
-    function step(now) {
-      const t = Math.min((now - startTime) / durationMs, 1);
-      // Ease-out cubic: schnell starten, weich ankommen
-      const eased = 1 - Math.pow(1 - t, 3);
-      displayPressure = start + (target - start) * eased;
-      setNeedle(displayPressure);
-      if (t < 1) { animFrame = requestAnimationFrame(step); }
-      else { displayPressure = target; setNeedle(target); if (onDone) onDone(); }
-    }
-    animFrame = requestAnimationFrame(step);
-  }
-
   // ---- Audio ----
   let audioCtx = null;
 
@@ -756,30 +740,53 @@ html.dark .res-row.ok .d, html.dark .res-row.bad .d { filter: brightness(1.6); }
   const sessionLog = [];
   let sessionTotal = 0, sessionCorrect = 0;
   let currentPressure = 0;
-  let heartInterval = null;
 
   // ---- Adaptiver BP-Pool ----
   // Jeder Wert hat ein Gewicht (1 = normal, höher = öfter wiederholen).
   // Nach einem Fehler → Gewicht +2, nach richtigem Treffer → Gewicht −1 (min 1).
+  // Gerade Werte, weil die Skala in 2-mmHg-Schritten abgelesen wird.
+  // Weniger als die Hälfte der Werte ist hyperton.
   const BP_POOL = [
-    [115, 75], [118, 78], [120, 80], [122, 82], [125, 80], [128, 84], [130, 85],
-    [135, 88], [138, 88], [140, 90], [142, 92], [145, 95], [148, 92], [150, 95],
-    [155, 98], [158, 100], [160, 100], [165, 105], [168, 102], [170, 108],
-    [175, 110], [178, 112], [182, 108], [185, 115], [190, 118], [195, 120]
+    // hypoton (Richtwert systolisch < 100) und niedrig-normal
+    [92, 58], [98, 62], [102, 66], [104, 66],
+    // optimal
+    [106, 68], [108, 72], [110, 70], [112, 74], [114, 76], [116, 76], [118, 78],
+    // normal
+    [120, 80], [122, 82], [124, 80], [126, 78], [128, 84],
+    // hochnormal
+    [130, 84], [132, 82], [132, 86], [134, 84], [136, 88], [138, 88],
+    // Hypertonie Grad 1–3
+    [140, 90], [142, 92], [144, 94], [148, 92], [150, 96], [154, 98],
+    [158, 100], [160, 100], [164, 104], [168, 102], [170, 108],
+    [174, 110], [178, 112], [182, 108], [186, 116], [190, 118], [196, 120],
+    // isolierte systolische Hypertonie (≥ 140 / < 90)
+    [150, 78], [162, 82], [176, 76]
   ];
 
   // Gewichte aus localStorage laden oder mit 1 initialisieren
   let bpWeights = (() => {
     try {
       const saved = JSON.parse(localStorage.getItem('bp-weights') || 'null');
-      if (saved && saved.length === BP_POOL.length) return saved;
+      // Nur übernehmen, wenn Länge und Inhalt passen – sonst (z. B. alter Pool) neu anfangen
+      if (Array.isArray(saved) && saved.length === BP_POOL.length &&
+          saved.every(w => typeof w === 'number' && isFinite(w) && w >= 1)) return saved;
     } catch(e) {}
     return BP_POOL.map(() => 1);
   })();
 
   let lastBpIndex = -1;
+  let forcedGap = null; // nur über window.__bpForce gesetzt
 
   function randomBP() {
+    // Debug-Hook für Tests: window.__bpForce = [sys, dia] oder [sys, dia, true] (mit Lücke)
+    if (Array.isArray(window.__bpForce)) {
+      const f = window.__bpForce;
+      window.__bpForce = null;
+      lastBpIndex = BP_POOL.findIndex(v => v[0] === f[0] && v[1] === f[1]);
+      forcedGap = typeof f[2] === 'boolean' ? f[2] : null;
+      return [f[0], f[1]];
+    }
+    forcedGap = null;
     // Gewichtete Zufallsauswahl – zuletzt gezeigten Wert ausschließen
     const total = bpWeights.reduce((s, w, i) => s + (i === lastBpIndex ? 0 : w), 0);
     let r = Math.random() * total;
@@ -821,158 +828,152 @@ html.dark .res-row.ok .d, html.dark .res-row.bad .d { filter: brightness(1.6); }
     }
   }
 
+  // Ablauf: Aufpumpen auf sys + 30 → langsam ablassen mit fester Rate bis
+  // POST_DIA_MMHG unter den letzten Ton → Ventil offen (Schnellablass) → 0.
+  const INFLATE_MS     = 1500; // Aufpumpen
+  const DEFLATE_RATE   = 2.5;  // mmHg/s beim Messen (Lehrbuch: 2–3 mmHg/s)
+  const POST_DIA_MMHG  = 6;    // nach dem letzten Ton noch so weit langsam weiter (≈ 2,4 s)
+  const FAST_RATE      = 40;   // mmHg/s beim Schnellablass (Ventil offen)
+  const GAP_MIN_BELOW_SYS = 6; // Lücke frühestens 6 mmHg unter sys → mind. ein Ton davor
+
+  const SPIN_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.2-8.56"/></svg>';
+
   function startMeasurement() {
-    if (phase === 'deflating') return;
+    if (phase === 'inflating' || phase === 'deflating') return;
     resetUI();
     phase = 'inflating';
 
     [trueSys, trueDia] = randomBP();
 
     // Auskultatorische Lücke: ~35% Chance bei sys ≥ 150
-    hasGap = trueSys >= 150 && Math.random() < 0.35;
+    hasGap = forcedGap !== null ? forcedGap : (trueSys >= 150 && Math.random() < 0.35);
     if (hasGap) {
       const range = trueSys - trueDia;
       gapHigh = trueSys - Math.round(range * 0.12); // Lücke beginnt knapp unter systolisch
+      gapHigh = Math.min(gapHigh, trueSys - GAP_MIN_BELOW_SYS);
       gapLow  = gapHigh  - Math.round(range * 0.3 + 5); // 15–25 mmHg breite Lücke
     }
 
     // Aufpumpen bis ~30 über systolisch
     const inflateTarget = trueSys + 30;
+    const slowEnd = trueDia - POST_DIA_MMHG; // hier öffnet das Ventil
 
-    $('action-btn').disabled = true;
-    $('action-btn').classList.add('busy');
-    $('action-btn').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.2-8.56"/></svg><span>Manschette pumpt auf …</span>';
-    $('status-label').textContent = 'Manschette wird aufgepumpt…';
+    // Herzschlag-Timing – variiert pro Messung (55–95 bpm)
+    const bpm = 55 + Math.floor(Math.random() * 41);
+    const beatMs = Math.round(60000 / bpm);
 
-    // Aufpumpen ~1.5 Sek
-    animateTo(inflateTarget, 1500, () => {
-      phase = 'deflating';
-      $('status-label').textContent = 'Luft ablassen – merke dir die Werte!';
-      $('action-btn').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.2-8.56"/></svg><span>Luft wird abgelassen …</span>';
+    const btn = $('action-btn');
+    const sl = $('status-label');
+    btn.disabled = true;
+    btn.classList.add('busy');
+    btn.innerHTML = SPIN_ICON + '<span>Manschette pumpt auf …</span>';
+    sl.textContent = 'Manschette wird aufgepumpt…';
 
-      currentPressure = inflateTarget;
-      let soundActive = false;
+    const t0 = performance.now();
+    const startP = displayPressure;
+    let stage = 'pump';          // pump | slow | fast
+    let slowStart = 0, fastStart = 0, nextBeat = 0;
+    let soundActive = false, firstToneHeard = false;
+    const dbg = window.__bpDebug ? (window.__bpLog = { sys: trueSys, dia: trueDia, gap: hasGap ? [gapHigh, gapLow] : null, bpm, t0, tones: [], phases: {} }) : null;
 
-      // Herzschlag-Timing – variiert pro Messung (55–95 bpm)
-      const bpm = 55 + Math.floor(Math.random() * 41);
-      const beatMs = Math.round(60000 / bpm);
+    cancelAnimationFrame(animFrame);
+    function frame(now) {
+      if (stage === 'pump') {
+        const t = Math.min((now - t0) / INFLATE_MS, 1);
+        const eased = 1 - Math.pow(1 - t, 3); // schnell starten, weich ankommen
+        currentPressure = startP + (inflateTarget - startP) * eased;
+        if (t >= 1) {
+          stage = 'slow';
+          phase = 'deflating';
+          slowStart = now;
+          nextBeat = now + beatMs;
+          currentPressure = inflateTarget;
+          btn.innerHTML = SPIN_ICON + '<span>Luft wird abgelassen …</span>';
+          // Anzeige ausblenden – Schüler soll von der Skala ablesen
+          sl.textContent = 'Luft wird abgelassen – auf die Töne achten!';
+          sl.classList.add('status-pulse');
+          if (dbg) dbg.phases.slow = now - t0;
+        }
+      } else if (stage === 'slow') {
+        currentPressure = inflateTarget - DEFLATE_RATE * (now - slowStart) / 1000;
 
-      // Druckabfall: von inflateTarget auf 0 in ~18 Sek
-      const deflateTime = 18000;
-      const dropPerMs = inflateTarget / deflateTime;
-      const startTime = performance.now();
-
-      clearInterval(heartInterval);
-
-      // Anzeige ausblenden – Schüler soll von der Skala ablesen
-      const sl = $('status-label');
-      sl.textContent = 'Auf die Töne achten!';
-      sl.classList.add('status-pulse');
-      let firstToneHeard = false;
-
-      // Herzschlag-Töne + Nadel-Twitch (separat vom Rendering)
-      heartInterval = setInterval(() => {
-        if (phase !== 'deflating') { clearInterval(heartInterval); return; }
-        const p = Math.max(0, inflateTarget - dropPerMs * (performance.now() - startTime));
-        const inGap = hasGap && p < gapHigh && p > gapLow;
-        const shouldSound = p <= trueSys && p > trueDia && !inGap;
-        if (shouldSound) {
-          const mid = (trueSys + trueDia) / 2;
-          const dist = Math.abs(p - mid) / Math.max(1, (trueSys - trueDia) / 2);
-          playKorotkoff(0.6 + 0.4 * (1 - dist));
-          // Nadel-Twitch auslösen
-          needleTwitch = TWITCH_AMP;
-          twitchStart = performance.now();
-          // Statustext nach erstem Ton wechseln
-          if (!firstToneHeard) {
-            firstToneHeard = true;
-            sl.textContent = 'Systolisch gehört – weiter hören!';
+        // Herzschlag: Ton + Nadel-Twitch
+        if (now >= nextBeat) {
+          nextBeat += beatMs;
+          if (nextBeat < now) nextBeat = now + beatMs; // nach Tab-Wechsel keine Ton-Salve
+          const p = currentPressure;
+          const inGap = hasGap && p < gapHigh && p > gapLow;
+          const shouldSound = p <= trueSys && p > trueDia && !inGap;
+          if (shouldSound) {
+            const mid = (trueSys + trueDia) / 2;
+            const dist = Math.abs(p - mid) / Math.max(1, (trueSys - trueDia) / 2);
+            playKorotkoff(0.6 + 0.4 * (1 - dist));
+            needleTwitch = TWITCH_AMP;
+            twitchStart = now;
+            if (!firstToneHeard) {
+              firstToneHeard = true;
+              sl.textContent = 'Systolisch gehört – weiter hören!';
+            }
+            if (dbg) { dbg.tones.push({ t: Math.round(now - t0), p: Math.round(p * 10) / 10 }); console.debug('[bp] Ton bei', p.toFixed(1), 'mmHg'); }
+          }
+          if (shouldSound !== soundActive) {
+            soundActive = shouldSound;
+            showSoundActive(soundActive);
           }
         }
-      }, beatMs);
 
-      // Schnellablassen nach diastolischem Sicherheitsabstand
-      const POST_DIA_BUFFER = 3000; // ms langsam weiterlassen nach letztem Ton
-      const FAST_RELEASE_MS = 900;  // ms für schnellen Restdruckabbau
-      let postDiaTime     = null;
-      let fastReleaseStart = null;
-      let fastReleaseFrom  = null;
-
-      // Nadel + Display: smooth per requestAnimationFrame
-      function deflateFrame() {
-        if (phase !== 'deflating') return;
-        const now = performance.now();
-
-        // Normaler linearer Druckabfall
-        const normalPressure = Math.max(0, inflateTarget - dropPerMs * (now - startTime));
-
-        // Diastole unterschritten → Sicherheitsabstand starten
-        if (normalPressure < trueDia && !postDiaTime) {
-          postDiaTime = now;
+        if (currentPressure <= slowEnd) {
+          stage = 'fast';
+          fastStart = now;
+          currentPressure = slowEnd;
+          sl.classList.remove('status-pulse');
+          sl.textContent = 'Ventil offen – Manschette wird entleert';
+          btn.innerHTML = SPIN_ICON + '<span>Ventil offen …</span>';
+          if (dbg) dbg.phases.fast = now - t0;
         }
-
-        // Sicherheitsabstand abgelaufen → Schnellablassen einleiten
-        if (postDiaTime && !fastReleaseStart && (now - postDiaTime) >= POST_DIA_BUFFER) {
-          fastReleaseStart = now;
-          fastReleaseFrom  = currentPressure;
-        }
-
-        // Druck berechnen
-        if (fastReleaseStart) {
-          const t = Math.min((now - fastReleaseStart) / FAST_RELEASE_MS, 1);
-          const eased = 1 - Math.pow(1 - t, 2); // ease-in: langsam starten, dann zügig
-          currentPressure = Math.max(0, fastReleaseFrom * (1 - eased));
-        } else {
-          currentPressure = normalPressure;
-        }
-
-        const inGap = hasGap && currentPressure < gapHigh && currentPressure > gapLow;
-        const shouldSound = currentPressure <= trueSys && currentPressure > trueDia && !inGap;
-        if (shouldSound !== soundActive) {
-          soundActive = shouldSound;
-          showSoundActive(soundActive);
-        }
-
-        // Twitch-Offset abklingen lassen
-        if (needleTwitch > 0) {
-          const elapsed = now - twitchStart;
-          needleTwitch = elapsed < TWITCH_DUR
-            ? TWITCH_AMP * Math.pow(1 - elapsed / TWITCH_DUR, 2)
-            : 0;
-        }
-
-        displayPressure = currentPressure;
-        setNeedle(currentPressure + needleTwitch);
-
-        if (currentPressure <= 0) {
-          clearInterval(heartInterval);
-          endMeasurement();
-          return;
-        }
-        animFrame = requestAnimationFrame(deflateFrame);
+      } else { // fast
+        currentPressure = Math.max(0, slowEnd - FAST_RATE * (now - fastStart) / 1000);
       }
-      animFrame = requestAnimationFrame(deflateFrame);
-    });
+
+      // Twitch-Offset abklingen lassen
+      if (needleTwitch > 0) {
+        const elapsed = now - twitchStart;
+        needleTwitch = elapsed < TWITCH_DUR
+          ? TWITCH_AMP * Math.pow(1 - elapsed / TWITCH_DUR, 2)
+          : 0;
+      }
+
+      displayPressure = currentPressure;
+      setNeedle(currentPressure + needleTwitch);
+      if (dbg) dbg.p = currentPressure;
+
+      if (stage === 'fast' && currentPressure <= 0) {
+        if (dbg) dbg.phases.zero = now - t0;
+        endMeasurement();
+        return;
+      }
+      animFrame = requestAnimationFrame(frame);
+    }
+    animFrame = requestAnimationFrame(frame);
   }
 
   function endMeasurement() {
     phase = 'done';
     needleTwitch = 0;
-    clearInterval(heartInterval);
     showSoundActive(false);
+    displayPressure = 0;
+    setNeedle(0);
     const sl = $('status-label');
     sl.classList.remove('status-pulse');
     sl.textContent = 'Was hast du gemessen?';
 
-    // Nadel auf 0 zurück, dann Eingabefelder zeigen
-    animateTo(0, 1000, () => {
-      $('input-wrap').style.display = 'grid';
-      $('btn-auswerten').style.display = 'inline-flex';
-      $('action-btn').style.display = 'none';
-      $('input-wrap').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      // Fokus mit kurzem Delay für mobile Zuverlässigkeit
-      setTimeout(() => { try { $('inp-sys').focus(); } catch(e){} }, 300);
-    });
+    // Zeiger steht auf 0 → Eingabefelder zeigen
+    $('input-wrap').style.display = 'grid';
+    $('btn-auswerten').style.display = 'inline-flex';
+    $('action-btn').style.display = 'none';
+    $('input-wrap').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    // Fokus mit kurzem Delay für mobile Zuverlässigkeit
+    setTimeout(() => { try { $('inp-sys').focus(); } catch(e){} }, 300);
   }
 
   // Auswerten-Button
@@ -1049,6 +1050,11 @@ html.dark .res-row.ok .d, html.dark .res-row.bad .d { filter: brightness(1.6); }
       : '<svg class="m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
     const row = (lbl, ok, got, want, d) => `<div class="res-row ${ok ? 'ok' : 'bad'}">${mark(ok)}<span class="lbl">${lbl}</span><span class="vals"><b>${got}</b> statt ${want}</span><span class="d">${fmtD(d)}</span></div>`;
 
+    // Hinweis, wenn in dieser Messung eine auskultatorische Lücke simuliert wurde
+    const gapNote = hasGap
+      ? `<div class="res-sub"><strong>Auskultatorische Lücke:</strong> Zwischen etwa ${gapHigh} und ${gapLow} mmHg waren die Töne kurz weg. Systolisch ist der allererste Ton vor dieser Pause, diastolisch der letzte Ton danach. Bei der echten Messung tastest du beim Aufpumpen den Radialispuls – so übersiehst du die Lücke nicht.</div>`
+      : '';
+
     const html = `<div class="bp-norm-wrap">
       <div class="res ${verdictCls} res-fadein">
         <button class="info-btn" id="bp-norm-btn" aria-expanded="false" aria-label="Blutdruck-Normwerte anzeigen">i</button>
@@ -1056,17 +1062,24 @@ html.dark .res-row.ok .d, html.dark .res-row.bad .d { filter: brightness(1.6); }
         <div class="res-rows">
           ${row('Systolisch', sysOk, hasSys ? measuredSys : '–', trueSys, dSys)}
           ${row('Diastolisch', diaOk, hasDia ? measuredDia : '–', trueDia, dDia)}
-        </div>
+        </div>${gapNote}
       </div>
       <div class="bp-norm-pop" id="bp-norm-pop" hidden>
-        <strong>Blutdruck-Klassifikation</strong> nach ESH/ESC 2018 (für Erwachsene):
+        <strong>Blutdruck-Einteilung für Erwachsene</strong> (in Ruhe gemessen), wie sie die Pflege-Lehrbücher und die NVL Hypertonie 2023 verwenden:
         <div class="bp-legend">
+          <div class="bp-legend-row"><span class="bp-legend-dot" style="background:#60a5fa"></span><span class="bp-legend-name">Hypotonie (Richtwert)</span><span class="bp-legend-range">&lt;100 systolisch</span></div>
           <div class="bp-legend-row"><span class="bp-legend-dot" style="background:#4ade80"></span><span class="bp-legend-name">Optimal</span><span class="bp-legend-range">&lt;120 / &lt;80</span></div>
           <div class="bp-legend-row"><span class="bp-legend-dot" style="background:#86efac"></span><span class="bp-legend-name">Normal</span><span class="bp-legend-range">120–129 / 80–84</span></div>
           <div class="bp-legend-row"><span class="bp-legend-dot" style="background:#fde68a"></span><span class="bp-legend-name">Hochnormal</span><span class="bp-legend-range">130–139 / 85–89</span></div>
-          <div class="bp-legend-row"><span class="bp-legend-dot" style="background:#fb923c"></span><span class="bp-legend-name">Hypertonie Grad 1</span><span class="bp-legend-range">140–159 / 90–99</span></div>
-          <div class="bp-legend-row"><span class="bp-legend-dot" style="background:#f87171"></span><span class="bp-legend-name">Hypertonie Grad 2</span><span class="bp-legend-range">160–179 / 100–109</span></div>
-          <div class="bp-legend-row"><span class="bp-legend-dot" style="background:#dc2626"></span><span class="bp-legend-name">Hypertonie Grad 3</span><span class="bp-legend-range">≥180 / ≥110</span></div>
+          <div class="bp-legend-row"><span class="bp-legend-dot" style="background:#fb923c"></span><span class="bp-legend-name">Hypertonie Grad 1 (mild)</span><span class="bp-legend-range">140–159 / 90–99</span></div>
+          <div class="bp-legend-row"><span class="bp-legend-dot" style="background:#f87171"></span><span class="bp-legend-name">Hypertonie Grad 2 (mittel)</span><span class="bp-legend-range">160–179 / 100–109</span></div>
+          <div class="bp-legend-row"><span class="bp-legend-dot" style="background:#dc2626"></span><span class="bp-legend-name">Hypertonie Grad 3 (schwer)</span><span class="bp-legend-range">≥180 / ≥110</span></div>
+          <div class="bp-legend-row"><span class="bp-legend-dot" style="background:#fb923c"></span><span class="bp-legend-name">Isolierte systolische Hypertonie</span><span class="bp-legend-range">≥140 / &lt;90</span></div>
+        </div>
+        <div class="bp-legend">
+          <div>Für die Hypotonie gibt es keine einheitliche Grenze: die Lehrbücher nennen systolisch unter 100 mmHg bzw. dauerhaft unter 105/60 mmHg. Typische Beschwerden sind z. B. Schwindel und Schwarzwerden vor den Augen.</div>
+          <div>Liegen der systolische und der diastolische Wert in verschiedenen Stufen, zählt die höhere. Eine Hypertonie stellt die Ärztin oder der Arzt erst nach wiederholten Messungen fest – nicht nach einem einzelnen Wert.</div>
+          <div>Die neue ESC-Leitlinie 2024 teilt einfacher ein: nicht erhöht unter 120/70, erhöht 120/70 bis unter 140/90, Hypertonie ab 140/90 mmHg.</div>
         </div>
       </div>
     </div>`;
