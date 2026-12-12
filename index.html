@@ -91,15 +91,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 14px 0 4px;
+  padding: 12px 0 2px;
   position: relative;
+  gap: 12px;
 }
-.brand { display: flex; flex-direction: column; gap: 2px; }
-.brand-name { font-size: 20px; font-weight: 800; color: var(--ink); letter-spacing: -.02em; }
+.brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.brand .logo { width: 42px; height: 42px; flex-shrink: 0; filter: drop-shadow(0 3px 6px rgba(13,115,119,.22)); }
+.brand-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.brand-name { font-size: 18px; font-weight: 800; color: var(--ink); letter-spacing: -.02em; line-height: 1.15; }
 .brand-sub  { font-size: 12px; color: var(--muted); font-weight: 500; }
 .icon-btn {
-  width: 38px; height: 38px;
-  border-radius: 10px;
+  width: 44px; height: 44px;
+  border-radius: 12px;
   background: var(--card);
   border: 1px solid var(--border);
   display: grid; place-items: center;
@@ -113,7 +116,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .learn-card {
   background: var(--teal-light);
   border-radius: 14px;
-  padding: 13px 28px 13px 16px;
+  padding: 13px 40px 13px 16px;
   font-size: 13px;
   line-height: 1.55;
   color: var(--body);
@@ -159,9 +162,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   width: 100%;
 }
 .measure-btn {
-  padding: 16px 10px;
+  padding: 14px 10px 12px;
   border-radius: 14px;
-  border: 2px solid var(--border);
+  border: 1.5px solid var(--border);
   background: var(--bg2);
   display: flex;
   flex-direction: column;
@@ -175,6 +178,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
   -webkit-user-select: none;
 }
 .measure-btn:active { transform: scale(.96); }
+.measure-btn:focus-within { border-color: var(--teal); background: var(--teal-light); }
+.measure-btn.invalid { border-color: color-mix(in srgb, var(--err) 55%, transparent); background: var(--err-soft); }
 .measure-btn.done-sys { background: var(--teal-soft); border-color: var(--teal); color: var(--teal-dark); }
 .measure-btn.done-dia { background: var(--teal-soft); border-color: var(--teal); color: var(--teal-dark); }
 .measure-btn .btn-val {
@@ -191,7 +196,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* Haupt-Aktions-Button */
 .action-btn {
   width: 100%;
-  padding: 15px;
+  min-height: 52px;
+  padding: 14px 16px;
   border-radius: 14px;
   background: var(--teal);
   border: none;
@@ -199,8 +205,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
   font-size: 15px;
   font-weight: 700;
   letter-spacing: -.01em;
-  transition: opacity .15s;
+  transition: opacity .15s, background .2s;
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
 }
+.action-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+.action-btn.busy { background: var(--teal-dark); opacity: .9; }
+.action-btn.busy svg { animation: spin 1.1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 .action-btn:active { opacity: .8; }
 .action-btn:disabled { opacity: .4; cursor: not-allowed; }
 .action-btn.secondary {
@@ -210,39 +221,34 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 
 /* ── Ergebnis ── */
-.res-hero {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 8px;
-  padding: 18px 14px;
-}
-.res-hero.ok   { background: var(--ok-soft);   border-color: #a3d47a; }
-.res-hero.warn { background: var(--warn-soft);  border-color: #fbbf24; }
-.res-hero.err  { background: var(--err-soft);   border-color: #f87171; }
+/* Ergebnis, neu: Überschrift + zwei Zeilen */
+.res { width: 100%; border-radius: 16px; border: 1px solid var(--border); padding: 14px 14px 12px; position: relative; display: flex; flex-direction: column; gap: 10px; }
+.res.ok   { background: var(--ok-soft);   border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
+.res.warn { background: var(--warn-soft);  border-color: color-mix(in srgb, var(--warn) 35%, transparent); }
+.res.err  { background: var(--err-soft);   border-color: color-mix(in srgb, var(--err) 35%, transparent); }
+.res-head { display: flex; align-items: center; gap: 10px; padding-right: 36px; }
+.res-title { font-size: 15px; font-weight: 800; color: var(--ink); letter-spacing: -.01em; line-height: 1.2; }
+.res-sub { font-size: 12px; color: var(--muted); font-weight: 500; margin-top: 1px; }
+.res-rows { display: flex; flex-direction: column; gap: 6px; }
+.res-row { display: grid; grid-template-columns: 20px 1fr auto auto; align-items: center; gap: 10px; background: var(--card); border-radius: 12px; padding: 9px 12px; }
+.res-row .m { width: 17px; height: 17px; display: block; }
+.res-row.ok .m { color: var(--ok); } .res-row.bad .m { color: var(--err); }
+.res-row .lbl { font-size: 13px; font-weight: 600; color: var(--ink); }
+.res-row .vals { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.res-row .vals b { color: var(--ink); font-weight: 800; font-size: 15px; }
+.res-row .d { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; padding: 3px 8px; border-radius: 8px; min-width: 44px; text-align: center; }
+.res-row.ok .d  { color: #2d7a0a; background: var(--ok-soft); }
+.res-row.bad .d { color: #991b1b; background: var(--err-soft); }
+html.dark .res-row.ok .d, html.dark .res-row.bad .d { filter: brightness(1.6); }
+.res .info-btn { top: 12px; left: auto; right: 12px; width: 28px; height: 28px; }
 
-.res-col { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.res-col-label {
-  font-size: 10px; font-weight: 700; text-transform: uppercase;
-  letter-spacing: .06em; color: var(--muted);
-}
-.res-col-val {
-  font-size: 22px; font-weight: 800; letter-spacing: -.02em;
-  font-variant-numeric: tabular-nums; color: var(--ink); line-height: 1.1;
-}
-.res-col-val.ok   { color: #2d7a0a; }
-.res-col-val.warn { color: #92400e; }
-.res-col-val.err  { color: #991b1b; }
-.res-divider {
-  display: flex; flex-direction: column; align-items: center; gap: 3px;
-  color: var(--muted);
-}
-.res-verdict {
-  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
-}
-.res-verdict.ok   { color: #2d7a0a; }
-.res-verdict.warn { color: #92400e; }
-.res-verdict.err  { color: #991b1b; }
+/* Sitzung: Verlauf der Messungen */
+.session { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 4px 0; }
+.session-dots { display: flex; gap: 5px; flex-wrap: wrap; }
+.session-dots i { width: 10px; height: 10px; border-radius: 3px; background: var(--border); display: block; }
+.session-dots i.ok { background: var(--ok); } .session-dots i.warn { background: var(--warn); } .session-dots i.err { background: var(--err); }
+.session-txt { font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+.session-txt strong { color: var(--ink); }
 
 /* Schwierigkeits-Chips */
 .chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -331,11 +337,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .learn-card-close {
   position: absolute;
-  top: 7px; right: 9px;
+  top: 2px; right: 2px;
+  width: 40px; height: 40px;
   background: none; border: none;
   font-size: 15px; color: var(--muted);
-  cursor: pointer; padding: 2px 4px;
-  line-height: 1; border-radius: 5px;
+  cursor: pointer; padding: 0;
+  line-height: 1; border-radius: 10px;
   opacity: .6;
 }
 .learn-card-close:hover { opacity: 1; }
@@ -399,8 +406,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
   <!-- Header -->
   <div class="topbar">
     <div class="brand">
-      <div class="brand-name">Blutdruck-Trainer</div>
-      <div class="brand-sub">Korotkoff-Methode üben</div>
+      <svg class="logo" viewBox="0 0 64 64" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="hd-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15a69f"/><stop offset="1" stop-color="#0c7d79"/></linearGradient></defs>
+        <rect width="64" height="64" rx="17" fill="url(#hd-bg)"/>
+        <g transform="translate(12 12) scale(1.6667)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.34 19a10 10 0 1 1 17.32 0"/><path d="m12 14 4-4"/></g>
+      </svg>
+      <div class="brand-text">
+        <div class="brand-name">Blutdruck-Trainer</div>
+        <div class="brand-sub">Korotkoff-Methode üben</div>
+      </div>
     </div>
     <button class="icon-btn" id="theme-btn" aria-label="Farbschema umschalten">
       <svg id="theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
@@ -482,13 +496,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
         <span style="font-size:10px; opacity:.6;">mmHg</span>
       </div>
     </div>
-    <button class="action-btn secondary" id="btn-auswerten" style="display:none;">✓ Auswerten</button>
+    <button class="action-btn" id="btn-auswerten" style="display:none;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Werte auswerten</button>
 
     <!-- Ergebnis -->
     <div id="result-wrap" style="width:100%; display:none;" aria-live="polite"></div>
+    <div class="session" id="session" style="display:none"><div class="session-dots" id="session-dots"></div><div class="session-txt" id="session-txt"></div></div>
 
     <!-- Aktions-Button -->
-    <button class="action-btn" id="action-btn">▶ Messung starten</button>
+    <button class="action-btn" id="action-btn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg><span>Messung starten</span></button>
   </div>
 
   <div class="footer"><a href="https://florianloyns.com/Impressum/" target="_blank" rel="noopener">Impressum</a></div>
@@ -511,7 +526,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   // ---- Info-Karte ausblendbar ----
   (function() {
     const card = $('learn-card');
-    try { if (localStorage.getItem('bp-info-hidden') === '1') { card.style.display = 'none'; } } catch(e){}
+    try { if (localStorage.getItem('bp-info-hidden') === '1' || localStorage.getItem('bp-seen') === '1') { card.style.display = 'none'; } } catch(e){}
     $('learn-close').addEventListener('click', () => {
       const h = card.scrollHeight;
       card.style.maxHeight = h + 'px';
@@ -561,19 +576,20 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
   // Farbzonen zeichnen (als Bogensegmente)
   function drawZones() {
-    const R_ARC = 103, SW = 8;
+    const R_ARC = 103, SW = 6;
 
     // Grauer Hintergrund-Track
     const track = $('arc-track');
     track.setAttribute('d', arcPath(pressureToAngle(0), pressureToAngle(300), R_ARC));
     track.setAttribute('stroke', 'var(--border)');
     track.setAttribute('stroke-width', SW + 2);
+    track.setAttribute('opacity', '.7');
     track.setAttribute('stroke-linecap', 'round');
 
     const zones = [
-      { id: 'zone-ok',   from: 0,   to: 130, color: 'rgba(90,195,90,0.65)'  },
-      { id: 'zone-warn', from: 130, to: 160, color: 'rgba(240,170,40,0.65)' },
-      { id: 'zone-err',  from: 160, to: 300, color: 'rgba(220,60,60,0.55)'  },
+      { id: 'zone-ok',   from: 0,   to: 130, color: 'color-mix(in srgb, var(--ok) 45%, transparent)' },
+      { id: 'zone-warn', from: 130, to: 160, color: 'color-mix(in srgb, var(--warn) 50%, transparent)' },
+      { id: 'zone-err',  from: 160, to: 300, color: 'color-mix(in srgb, var(--err) 42%, transparent)' },
     ];
     zones.forEach(z => {
       const a1 = pressureToAngle(z.from);
@@ -590,10 +606,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
     const endPt   = polarToXY(pressureToAngle(300), R_ARC);
     const cs = $('zone-cap-start');
     cs.setAttribute('cx', startPt.x); cs.setAttribute('cy', startPt.y);
-    cs.setAttribute('fill', 'rgba(90,195,90,0.65)');
+    cs.setAttribute('fill', 'color-mix(in srgb, var(--ok) 45%, transparent)'); cs.setAttribute('r','3');
     const ce = $('zone-cap-end');
     ce.setAttribute('cx', endPt.x); ce.setAttribute('cy', endPt.y);
-    ce.setAttribute('fill', 'rgba(220,60,60,0.55)');
+    ce.setAttribute('fill', 'color-mix(in srgb, var(--err) 42%, transparent)'); ce.setAttribute('r','3');
   }
 
   // Skalenstriche zeichnen
@@ -737,6 +753,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   let measuredSys = null, measuredDia = null;
   // Auskultatorische Lücke
   let hasGap = false, gapHigh = 0, gapLow = 0;
+  const sessionLog = [];
   let sessionTotal = 0, sessionCorrect = 0;
   let currentPressure = 0;
   let heartInterval = null;
@@ -823,14 +840,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
     const inflateTarget = trueSys + 30;
 
     $('action-btn').disabled = true;
-    $('action-btn').textContent = '⏫ Pumpt auf…';
+    $('action-btn').classList.add('busy');
+    $('action-btn').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.2-8.56"/></svg><span>Manschette pumpt auf …</span>';
     $('status-label').textContent = 'Manschette wird aufgepumpt…';
 
     // Aufpumpen ~1.5 Sek
     animateTo(inflateTarget, 1500, () => {
       phase = 'deflating';
       $('status-label').textContent = 'Luft ablassen – merke dir die Werte!';
-      $('action-btn').textContent = '⏬ Ablassen läuft…';
+      $('action-btn').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.2-8.56"/></svg><span>Luft wird abgelassen …</span>';
 
       currentPressure = inflateTarget;
       let soundActive = false;
@@ -949,7 +967,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
     // Nadel auf 0 zurück, dann Eingabefelder zeigen
     animateTo(0, 1000, () => {
       $('input-wrap').style.display = 'grid';
-      $('btn-auswerten').style.display = 'block';
+      $('btn-auswerten').style.display = 'inline-flex';
       $('action-btn').style.display = 'none';
       $('input-wrap').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       // Fokus mit kurzem Delay für mobile Zuverlässigkeit
@@ -961,20 +979,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
   $('btn-auswerten').addEventListener('click', () => {
     const sVal = parseInt($('inp-sys').value);
     const dVal = parseInt($('inp-dia').value);
-    if (isNaN(sVal) || isNaN(dVal)) {
-      $('inp-sys').style.outline = isNaN(sVal) ? '2px solid #dc2626' : '';
-      $('inp-dia').style.outline = isNaN(dVal) ? '2px solid #dc2626' : '';
-      return;
-    }
-    $('inp-sys').style.outline = '';
-    $('inp-dia').style.outline = '';
+    $('inp-sys').parentElement.classList.toggle('invalid', isNaN(sVal));
+    $('inp-dia').parentElement.classList.toggle('invalid', isNaN(dVal));
+    if (isNaN(sVal) || isNaN(dVal)) return;
     measuredSys = sVal;
     measuredDia = dVal;
     $('btn-auswerten').style.display = 'none';
     showResult();
-    $('action-btn').style.display = 'block';
+    $('action-btn').style.display = 'inline-flex';
     $('action-btn').disabled = false;
-    $('action-btn').textContent = '↻ Neue Messung';
+    $('action-btn').classList.remove('busy');
+    $('action-btn').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Nächste Messung</span>';
+    // Hinweiskarte nach der ersten vollständigen Messung dauerhaft ausblenden
+    try { localStorage.setItem('bp-seen', '1'); } catch(e) {}
     // Nach 5 Sek automatisch bereit für neue Messung (Button-Text bleibt, keine Zwangsaktion)
     $('action-btn').style.animation = 'none';
     setTimeout(() => {
@@ -1023,29 +1040,22 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 
     const verdictCls  = allOk ? 'ok' : (sysOk || diaOk) ? 'warn' : 'err';
-    const verdictText = allOk ? 'Sehr gut!' : (sysOk || diaOk) ? 'Fast!' : 'Daneben';
+    const verdictText = allOk ? 'Beide Werte im Toleranzbereich' : (sysOk || diaOk) ? 'Ein Wert im Toleranzbereich' : 'Beide Werte außerhalb';
+    sessionLog.push(verdictCls);
 
-    const scoreText = sessionTotal === 1
-      ? (allOk ? '1 von 1 richtig' : '0 von 1 richtig')
-      : `${sessionCorrect} von ${sessionTotal} richtig`;
+    const fmtD = d => (d > 0 ? '+' : d < 0 ? '−' : '±') + Math.abs(d);
+    const mark = ok => ok
+      ? '<svg class="m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'
+      : '<svg class="m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+    const row = (lbl, ok, got, want, d) => `<div class="res-row ${ok ? 'ok' : 'bad'}">${mark(ok)}<span class="lbl">${lbl}</span><span class="vals"><b>${got}</b> statt ${want}</span><span class="d">${fmtD(d)}</span></div>`;
 
     const html = `<div class="bp-norm-wrap">
-      <div class="card res-hero ${verdictCls}" style="width:100%;position:relative;">
+      <div class="res ${verdictCls} res-fadein">
         <button class="info-btn" id="bp-norm-btn" aria-expanded="false" aria-label="Blutdruck-Normwerte anzeigen">i</button>
-        <div class="res-col">
-          <span class="res-col-label">Richtig</span>
-          <span class="res-col-val">${trueSys}/${trueDia}</span>
-          <span style="font-size:10px;color:var(--muted);font-weight:500">mmHg</span>
-        </div>
-        <div class="res-divider">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-          <span class="res-verdict ${verdictCls}">${verdictText}</span>
-          <span style="font-size:10px;color:var(--muted);font-weight:600;margin-top:2px">${scoreText}</span>
-        </div>
-        <div class="res-col">
-          <span class="res-col-label">Gemessen</span>
-          <span class="res-col-val ${verdictCls}">${hasSys ? measuredSys : '–'}/${hasDia ? measuredDia : '–'}</span>
-          <span style="font-size:10px;color:var(--muted);font-weight:500">mmHg</span>
+        <div class="res-head"><div><div class="res-title">${verdictText}</div><div class="res-sub">Richtig wären ${trueSys}/${trueDia} mmHg · Toleranz ±${tol}</div></div></div>
+        <div class="res-rows">
+          ${row('Systolisch', sysOk, hasSys ? measuredSys : '–', trueSys, dSys)}
+          ${row('Diastolisch', diaOk, hasDia ? measuredDia : '–', trueDia, dDia)}
         </div>
       </div>
       <div class="bp-norm-pop" id="bp-norm-pop" hidden>
@@ -1060,6 +1070,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
         </div>
       </div>
     </div>`;
+
+    // Sitzungsleiste
+    $('session').style.display = 'flex';
+    $('session-dots').innerHTML = sessionLog.slice(-12).map(c => `<i class="${c}"></i>`).join('');
+    $('session-txt').innerHTML = `<strong>${sessionCorrect}</strong> von ${sessionTotal} richtig`;
 
     const wrap = $('result-wrap');
     wrap.innerHTML = html;
