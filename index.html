@@ -412,6 +412,17 @@ h1.brand-name { margin: 0; }
 .footer, .footer a { font-size: 12px; }
 .footer a { display: inline-block; padding: 15px 8px; }
 :focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+
+/* Hinweis-Kasten, wie in den Rechnern */
+.note-card { background: var(--teal-light); border-radius: 14px; padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start; text-align: left; }
+.note-icon { flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--teal); color: white; display: grid; place-items: center; font-weight: 800; font-style: italic; font-family: "Iowan Old Style", "Palatino", "Palatino Linotype", Georgia, serif; font-size: 15px; }
+.note-body { font-size: 13px; line-height: 1.55; color: var(--body); }
+.note-body strong { color: var(--ink); font-weight: 600; }
+
+/* Hinweis als Karte mit Überschrift (Hausstandard) */
+.note-card { display: block; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; text-align: left; }
+.note-title { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.35; }
+.note-body { font-size: 13px; line-height: 1.55; color: var(--body); margin: 0; }
 </style>
 <script type="application/ld+json">
 {
@@ -563,6 +574,11 @@ h1.brand-name { margin: 0; }
 
     <!-- Aktions-Button -->
     <button class="action-btn" id="action-btn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg><span>Messung starten</span></button>
+  </div>
+
+  <div class="note-card">
+    <p class="note-title">Zum Lernen, nicht für die Station</p>
+    <p class="note-body">Der Trainer übt das Hören der Korotkoff-Töne und das Ablesen der Skala. Am Menschen kommen die passende Manschette, die Haltung des Arms und die Ruhe vor der Messung dazu. Im Dienst gelten die ärztliche Anordnung und der Standard der Station.</p>
   </div>
 
   <div class="footer"><a href="https://florianloyns.com/">Weitere Werkzeuge</a>
