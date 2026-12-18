@@ -3,13 +3,13 @@
 **Blutdruckmessung nach der Korotkoff-Methode üben — für die Pflegeausbildung**
 
 [![Code: MIT](https://img.shields.io/badge/Code-MIT-green.svg)](LICENSE) [![Inhalte: CC BY-SA 4.0](https://img.shields.io/badge/Inhalte-CC%20BY--SA%204.0-blue.svg)](LICENSE-CONTENT.md)
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-blue)](https://florianloyns.github.io/blutdruck-trainer/)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-blue)](https://florianloyns.com/blutdruck-trainer/)
 ![Keine Abhängigkeiten](https://img.shields.io/badge/Abh%C3%A4ngigkeiten-keine-brightgreen)
 ![Mobile](https://img.shields.io/badge/Mobile-optimiert-brightgreen)
 ![Dark Mode](https://img.shields.io/badge/Dark%20Mode-unterst%C3%BCtzt-darkblue)
 ![PWA](https://img.shields.io/badge/PWA-offline--f%C3%A4hig-blueviolet)
 
-**[Jetzt üben →](https://florianloyns.github.io/blutdruck-trainer/)**
+**[Jetzt üben →](https://florianloyns.com/blutdruck-trainer/)**
 
 ---
 
