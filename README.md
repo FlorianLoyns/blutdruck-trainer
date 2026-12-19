@@ -54,7 +54,7 @@ Werte, bei denen Lernende daneben lagen, werden durch ein adaptives Gewichtungss
 | `manifest.json` | PWA-Manifest |
 | `icon.svg` | Vektorgrafik-Icon |
 | `icons/` | PNG-Icons in allen Größen (inkl. maskable) |
-| `og-image.png` | Vorschaubild für Social Media |
+| `og-image-2.png` | Vorschaubild für Social Media |
 
 ## Impressum
 

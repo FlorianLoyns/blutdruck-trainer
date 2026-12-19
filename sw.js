@@ -1,6 +1,6 @@
-const CACHE = 'bp-trainer-v14';
+const CACHE = 'bp-trainer-v15';
 const ASSETS = [
-  './', './index.html', './manifest.json', './icon.svg', './og-image.png',
+  './', './index.html', './manifest.json', './icon.svg',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png',
   './icons/icon-maskable-192.png', './icons/icon-maskable-512.png'
 ];
