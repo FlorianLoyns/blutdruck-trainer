@@ -333,23 +333,24 @@ html.dark .res-row.ok .d, html.dark .res-row.bad .d { filter: brightness(1.6); }
 .footer a { color: var(--muted); text-decoration: none; transition: opacity .15s; }
 .footer a:hover { opacity: .65; }
 
-/* Info-Karte ausblendbar */
-.learn-card {
-  position: relative;
-  overflow: hidden;
-  transition: max-height .35s ease, opacity .3s ease, padding .35s ease, margin .35s ease;
-}
-.learn-card-close {
-  position: absolute;
-  top: 2px; right: 2px;
-  width: 40px; height: 40px;
-  background: none; border: none;
-  font-size: 15px; color: var(--muted);
-  cursor: pointer; padding: 0;
-  line-height: 1; border-radius: 10px;
-  opacity: .6;
-}
-.learn-card-close:hover { opacity: 1; }
+/* Anleitung: eingeklappt bleibt die Kernregel stehen */
+.learn-card { padding: 0; overflow: hidden; }
+.learn-toggle { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 16px; background: none; border: 0; color: var(--body); font: inherit; font-size: 13.5px; line-height: 1.35; text-align: left; cursor: pointer; }
+.learn-toggle > span { flex: 1; min-width: 0; }
+.learn-chev { flex: none; color: var(--muted); transition: transform .2s; }
+.learn-card.open .learn-chev { transform: rotate(180deg); }
+.learn-card.open .learn-rule, .learn-card:not(.open) .learn-title, .learn-card:not(.open) .learn-more { display: none; }
+.learn-more { padding: 0 16px 14px; }
+/* Eingabe und Auswertung: Manometer kleiner, damit Felder und Knopf auf den Bildschirm passen */
+/* Startknopf bleibt am unteren Rand sichtbar, auch wenn die Anleitung offen ist */
+#action-btn { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 5; box-shadow: 0 6px 18px rgba(13,24,24,.14); }
+.card.compact { gap: 12px; }
+.card.compact .manometer-wrap { max-width: 190px; margin: 0 auto; }
+.replay-btn { width: 100%; min-height: 48px; margin-top: -4px; border-radius: 14px; background: transparent; border: 1px solid var(--border); color: var(--teal); font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
+.replay-btn svg { width: 17px; height: 17px; }
+html.dark .replay-btn { color: #5ec4c4; }
+@media (prefers-color-scheme: dark) { html:not(.light) .replay-btn { color: #5ec4c4; } }
+@media (prefers-reduced-motion: reduce) { .learn-chev, .res-fadein, .status-pulse { animation: none !important; transition: none !important; } }
 
 /* Ergebnis Fade-in */
 @keyframes fadeInUp {
@@ -408,7 +409,6 @@ html.dark .res-row.ok .d, html.dark .res-row.bad .d { filter: brightness(1.6); }
 @media (prefers-color-scheme: dark) { html:not(.light) { --muted: #93a3a2; } }
 html.dark { --muted: #93a3a2; }
 h1.brand-name { margin: 0; }
-.learn-card-close { width: 44px; height: 44px; opacity: 1; }
 .footer, .footer a { font-size: 12px; }
 .footer a { display: inline-block; padding: 15px 8px; }
 :focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
@@ -494,9 +494,14 @@ h1.brand-name { margin: 0; }
 
   <!-- Info -->
   <div class="learn-card" id="learn-card">
-    <button class="learn-card-close" id="learn-close" aria-label="Hinweis schließen">✕</button>
-    Drücke <strong>„Messung starten“</strong> – die Manschette pumpt auf, dann wird langsam Luft abgelassen. Höre auf die Korotkoff-Töne: <strong>Erster Ton = systolisch · Letzter Ton = diastolisch.</strong> Bei hohem Blutdruck setzen die Töne manchmal kurz aus (auskultatorische Lücke) – systolisch bleibt trotzdem der allererste Ton. Werte von der Skala ablesen und eingeben. <em>Lautstärke am Gerät aufdrehen!</em>
+    <button class="learn-toggle" id="learn-toggle" type="button" aria-expanded="true" aria-controls="learn-more">
+      <span class="learn-rule"><strong>Erster Ton = systolisch · letzter Ton = diastolisch</strong></span>
+      <span class="learn-title"><strong>Anleitung</strong></span>
+      <svg class="learn-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div class="learn-more" id="learn-more">Drücke <strong>„Messung starten“</strong> – die Manschette pumpt auf, dann wird langsam Luft abgelassen. Höre auf die Korotkoff-Töne: <strong>Erster Ton = systolisch · Letzter Ton = diastolisch.</strong> Bei hohem Blutdruck setzen die Töne manchmal kurz aus (auskultatorische Lücke) – systolisch bleibt trotzdem der allererste Ton. Werte von der Skala ablesen und eingeben. <em>Lautstärke am Gerät aufdrehen!</em></div>
   </div>
+
 
 
   <!-- Manometer + Steuerung -->
@@ -567,6 +572,7 @@ h1.brand-name { margin: 0; }
       </div>
     </div>
     <button class="action-btn" id="btn-auswerten" style="display:none;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Werte auswerten</button>
+    <button class="replay-btn" id="btn-replay" type="button" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Noch einmal hören</span></button>
 
     <!-- Ergebnis -->
     <div id="result-wrap" style="width:100%; display:none;" aria-live="polite"></div>
@@ -600,23 +606,19 @@ h1.brand-name { margin: 0; }
   try { const s = localStorage.getItem('bp-theme'); if (s) document.documentElement.classList.add(s); } catch(e){}
   syncThemeIcon();
 
-  // ---- Info-Karte ausblendbar ----
+  // ---- Anleitung: beim ersten Besuch offen, sonst nur die Kernregel ----
+  function setLearn(open) {
+    $('learn-card').classList.toggle('open', open);
+    $('learn-toggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
   (function() {
-    const card = $('learn-card');
-    try { if (localStorage.getItem('bp-info-hidden') === '1' || localStorage.getItem('bp-seen') === '1') { card.style.display = 'none'; } } catch(e){}
-    $('learn-close').addEventListener('click', () => {
-      const h = card.scrollHeight;
-      card.style.maxHeight = h + 'px';
-      card.style.opacity = '1';
-      requestAnimationFrame(() => {
-        card.style.maxHeight = '0';
-        card.style.opacity = '0';
-        card.style.paddingTop = '0';
-        card.style.paddingBottom = '0';
-        card.style.marginBottom = '0';
-      });
-      setTimeout(() => { card.style.display = 'none'; }, 380);
-      try { localStorage.setItem('bp-info-hidden', '1'); } catch(e){}
+    let seen = false;
+    try { seen = localStorage.getItem('bp-info-hidden') === '1' || localStorage.getItem('bp-seen') === '1'; } catch(e){}
+    setLearn(!seen);
+    $('learn-toggle').addEventListener('click', () => {
+      const open = !$('learn-card').classList.contains('open');
+      setLearn(open);
+      if (!open) { try { localStorage.setItem('bp-info-hidden', '1'); } catch(e){} }
     });
   })();
   $('theme-btn').addEventListener('click', () => {
@@ -887,9 +889,14 @@ h1.brand-name { margin: 0; }
     try { localStorage.setItem('bp-weights', JSON.stringify(bpWeights)); } catch(e) {}
   }
 
+  let replay = false; // dieselbe Messung noch einmal abspielen
   function resetUI() {
     $('input-wrap').style.display = 'none';
     $('btn-auswerten').style.display = 'none';
+    $('btn-replay').style.display = 'none';
+    $('action-btn').style.display = 'inline-flex';
+    $('action-btn').style.boxShadow = '';
+    document.querySelector('.card').classList.remove('compact');
     $('inp-sys').value = '';
     $('inp-dia').value = '';
     $('result-wrap').style.display = 'none';
@@ -917,14 +924,19 @@ h1.brand-name { margin: 0; }
 
   function startMeasurement() {
     if (phase === 'inflating' || phase === 'deflating') return;
+    const again = replay && trueSys; replay = false;
+    const keep = again ? [$('inp-sys').value, $('inp-dia').value] : null;
     resetUI();
+    if (keep) { $('inp-sys').value = keep[0]; $('inp-dia').value = keep[1]; }
+    setLearn(false);
+    try { localStorage.setItem('bp-info-hidden', '1'); } catch(e){}
     phase = 'inflating';
 
-    [trueSys, trueDia] = randomBP();
+    if (!again) [trueSys, trueDia] = randomBP();
 
     // Auskultatorische Lücke: ~35% Chance bei sys ≥ 150
-    hasGap = forcedGap !== null ? forcedGap : (trueSys >= 150 && Math.random() < 0.35);
-    if (hasGap) {
+    if (!again) hasGap = forcedGap !== null ? forcedGap : (trueSys >= 150 && Math.random() < 0.35);
+    if (hasGap && !again) {
       const range = trueSys - trueDia;
       gapHigh = trueSys - Math.round(range * 0.12); // Lücke beginnt knapp unter systolisch
       gapHigh = Math.min(gapHigh, trueSys - GAP_MIN_BELOW_SYS);
@@ -1045,8 +1057,10 @@ h1.brand-name { margin: 0; }
     sl.textContent = 'Was hast du gemessen?';
 
     // Zeiger steht auf 0 → Eingabefelder zeigen
+    document.querySelector('.card').classList.add('compact');
     $('input-wrap').style.display = 'grid';
     $('btn-auswerten').style.display = 'inline-flex';
+    $('btn-replay').style.display = 'inline-flex';
     $('action-btn').style.display = 'none';
     $('input-wrap').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     // Fokus mit kurzem Delay für mobile Zuverlässigkeit
@@ -1063,6 +1077,7 @@ h1.brand-name { margin: 0; }
     measuredSys = sVal;
     measuredDia = dVal;
     $('btn-auswerten').style.display = 'none';
+    $('btn-replay').style.display = 'none';
     showResult();
     $('action-btn').style.display = 'inline-flex';
     $('action-btn').disabled = false;
@@ -1080,6 +1095,11 @@ h1.brand-name { margin: 0; }
   // Enter / Go auf Mobile → weiter
   $('inp-sys').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('inp-dia').focus(); } });
   $('inp-dia').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('btn-auswerten').click(); } });
+
+  $('btn-replay').addEventListener('click', () => {
+    if (phase !== 'done') return;
+    replay = true; unlockAudio(); startMeasurement();
+  });
 
   // Aktions-Button
   $('action-btn').addEventListener('click', () => {
