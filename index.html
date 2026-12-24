@@ -103,7 +103,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .brand .logo { width: 42px; height: 42px; flex-shrink: 0; filter: drop-shadow(0 3px 6px rgba(13,115,119,.22)); }
 .brand-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .brand-name { font-size: 18px; font-weight: 800; color: var(--ink); letter-spacing: -.02em; line-height: 1.15; }
-.brand-sub  { font-size: 12px; color: var(--muted); font-weight: 500; }
+.brand-sub  { font-size: 13px; color: var(--muted); font-weight: 500; }
 .icon-btn {
   width: 44px; height: 44px;
   border-radius: 12px;
@@ -121,7 +121,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background: var(--teal-light);
   border-radius: 14px;
   padding: 13px 40px 13px 16px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.55;
   color: var(--body);
 }
@@ -149,7 +149,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* Status-Text */
 .status-label {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--muted);
   letter-spacing: .02em;
@@ -174,7 +174,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--muted);
   transition: all .1s;
@@ -232,15 +232,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .res.err  { background: var(--err-soft);   border-color: color-mix(in srgb, var(--err) 35%, transparent); }
 .res-head { display: flex; align-items: center; gap: 10px; padding-right: 36px; }
 .res-title { font-size: 15px; font-weight: 800; color: var(--ink); letter-spacing: -.01em; line-height: 1.2; }
-.res-sub { font-size: 12px; color: var(--muted); font-weight: 500; margin-top: 1px; }
+.res-sub { font-size: 13px; color: var(--muted); font-weight: 500; margin-top: 1px; }
 .res-rows { display: flex; flex-direction: column; gap: 6px; }
 .res-row { display: grid; grid-template-columns: 20px 1fr auto auto; align-items: center; gap: 10px; background: var(--card); border-radius: 12px; padding: 9px 12px; }
 .res-row .m { width: 17px; height: 17px; display: block; }
 .res-row.ok .m { color: var(--ok); } .res-row.bad .m { color: var(--err); }
-.res-row .lbl { font-size: 13px; font-weight: 600; color: var(--ink); }
-.res-row .vals { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.res-row .lbl { font-size: 14px; font-weight: 600; color: var(--ink); }
+.res-row .vals { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .res-row .vals b { color: var(--ink); font-weight: 800; font-size: 15px; }
-.res-row .d { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; padding: 3px 8px; border-radius: 8px; min-width: 44px; text-align: center; }
+.res-row .d { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; padding: 3px 8px; border-radius: 8px; min-width: 44px; text-align: center; }
 .res-row.ok .d  { color: #2d7a0a; background: var(--ok-soft); }
 .res-row.bad .d { color: #991b1b; background: var(--err-soft); }
 html.dark .res-row.ok .d, html.dark .res-row.bad .d { filter: brightness(1.6); }
@@ -251,7 +251,7 @@ html.dark .res-row.ok .d, html.dark .res-row.bad .d { filter: brightness(1.6); }
 .session-dots { display: flex; gap: 5px; flex-wrap: wrap; }
 .session-dots i { width: 10px; height: 10px; border-radius: 3px; background: var(--border); display: block; }
 .session-dots i.ok { background: var(--ok); } .session-dots i.warn { background: var(--warn); } .session-dots i.err { background: var(--err); }
-.session-txt { font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+.session-txt { font-size: 13px; color: var(--muted); font-weight: 600; white-space: nowrap; }
 .session-txt strong { color: var(--ink); }
 
 /* Schwierigkeits-Chips */
@@ -261,7 +261,7 @@ html.dark .res-row.ok .d, html.dark .res-row.bad .d { filter: brightness(1.6); }
   border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--bg2);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--muted);
   cursor: pointer;
@@ -274,7 +274,7 @@ html.dark .res-row.ok .d, html.dark .res-row.bad .d { filter: brightness(1.6); }
 }
 
 .section-label {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: .06em;
   text-transform: uppercase;
@@ -292,13 +292,13 @@ html.dark .res-row.ok .d, html.dark .res-row.bad .d { filter: brightness(1.6); }
 }
 .korot-details summary {
   padding: 12px 16px;
-  font-size: 13px; font-weight: 700; color: var(--ink);
+  font-size: 14px; font-weight: 700; color: var(--ink);
   cursor: pointer; list-style: none;
   display: flex; justify-content: space-between; align-items: center;
   user-select: none;
 }
 .korot-details summary::-webkit-details-marker { display: none; }
-.korot-arrow { font-size: 11px; color: var(--muted); transition: transform .2s; }
+.korot-arrow { font-size: 13px; color: var(--muted); transition: transform .2s; }
 .korot-details[open] .korot-arrow { transform: rotate(180deg); }
 .korot-body {
   padding: 0 16px 14px;
@@ -306,27 +306,27 @@ html.dark .res-row.ok .d, html.dark .res-row.bad .d { filter: brightness(1.6); }
 }
 .korot-row {
   display: flex; gap: 12px; align-items: flex-start;
-  font-size: 13px; color: var(--body); line-height: 1.45;
+  font-size: 14px; color: var(--body); line-height: 1.45;
 }
 .korot-phase {
   min-width: 24px; height: 24px;
   background: var(--teal); color: #fff;
   border-radius: 50%;
-  font-size: 11px; font-weight: 800;
+  font-size: 13px; font-weight: 800;
   display: grid; place-items: center;
   flex-shrink: 0; margin-top: 1px;
 }
 
 /* Session-Score */
 .session-score {
-  font-size: 12px; color: var(--muted); font-weight: 600;
+  font-size: 13px; color: var(--muted); font-weight: 600;
   text-align: center; padding-top: 2px;
 }
 .session-score strong { color: var(--ink); }
 
 .footer {
   text-align: center;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   padding: 4px 0 14px;
 }
@@ -346,6 +346,7 @@ html.dark .res-row.ok .d, html.dark .res-row.bad .d { filter: brightness(1.6); }
 #action-btn { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 5; box-shadow: 0 6px 18px rgba(13,24,24,.14); }
 .card.compact { gap: 12px; }
 .card.compact .manometer-wrap { max-width: 190px; margin: 0 auto; }
+@media (max-height: 600px) { .card.compact .manometer-wrap { max-width: 140px; } }
 .replay-btn { width: 100%; min-height: 48px; margin-top: -4px; border-radius: 14px; background: transparent; border: 1px solid var(--border); color: var(--teal); font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
 .replay-btn svg { width: 17px; height: 17px; }
 html.dark .replay-btn { color: #5ec4c4; }
@@ -371,7 +372,7 @@ html.dark .replay-btn { color: #5ec4c4; }
   display: inline-flex; align-items: center; justify-content: center;
   width: 22px; height: 22px; border-radius: 50%;
   background: transparent; border: 1px solid var(--border);
-  color: var(--muted); font-size: 13px; font-weight: 700;
+  color: var(--muted); font-size: 14px; font-weight: 700;
   font-family: serif; font-style: italic;
   cursor: pointer; padding: 0; line-height: 1;
   transition: all .15s;
@@ -387,7 +388,7 @@ html.dark .replay-btn { color: #5ec4c4; }
   padding: 13px 14px;
   background: var(--bg2);
   border-radius: 10px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.6;
   color: var(--body);
 }
@@ -398,7 +399,7 @@ html.dark .replay-btn { color: #5ec4c4; }
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 11.5px;
+  font-size: 13px;
 }
 .bp-legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 .bp-legend-name { color: var(--ink); font-weight: 600; flex: 1; white-space: nowrap; }
@@ -409,20 +410,20 @@ html.dark .replay-btn { color: #5ec4c4; }
 @media (prefers-color-scheme: dark) { html:not(.light) { --muted: #93a3a2; } }
 html.dark { --muted: #93a3a2; }
 h1.brand-name { margin: 0; }
-.footer, .footer a { font-size: 12px; }
+.footer, .footer a { font-size: 13px; }
 .footer a { display: inline-block; padding: 15px 8px; }
 :focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
 
 /* Hinweis-Kasten, wie in den Rechnern */
 .note-card { background: var(--teal-light); border-radius: 14px; padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start; text-align: left; }
 .note-icon { flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--teal); color: white; display: grid; place-items: center; font-weight: 800; font-style: italic; font-family: "Iowan Old Style", "Palatino", "Palatino Linotype", Georgia, serif; font-size: 15px; }
-.note-body { font-size: 13px; line-height: 1.55; color: var(--body); }
+.note-body { font-size: 14px; line-height: 1.55; color: var(--body); }
 .note-body strong { color: var(--ink); font-weight: 600; }
 
 /* Hinweis als Karte mit Überschrift (Hausstandard) */
 .note-card { display: block; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; text-align: left; }
 .note-title { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.35; }
-.note-body { font-size: 13px; line-height: 1.55; color: var(--body); margin: 0; }
+.note-body { font-size: 14px; line-height: 1.55; color: var(--body); margin: 0; }
 </style>
 <script type="application/ld+json">
 {
@@ -559,16 +560,16 @@ h1.brand-name { margin: 0; }
     <!-- Eingabe nach der Messung -->
     <div class="measure-btns" id="input-wrap" style="display:none">
       <div class="measure-btn" style="cursor:default;">
-        <label for="inp-sys" style="font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--teal); display:block; cursor:pointer;">Systolisch</label>
+        <label for="inp-sys" style="font-size:13px; font-weight:700; letter-spacing:.03em; text-transform:uppercase; color:var(--teal); display:block; cursor:pointer;">Systolisch</label>
         <input id="inp-sys" type="number" inputmode="numeric" pattern="[0-9]*" min="50" max="300" placeholder="–"
           style="width:100%; border:none; background:transparent; font-size:26px; font-weight:800; color:var(--ink); text-align:center; outline:none; font-variant-numeric:tabular-nums; font-family:inherit; margin:4px 0; -moz-appearance:textfield; -webkit-appearance:none;">
-        <span style="font-size:10px; opacity:.6;">mmHg</span>
+        <span style="font-size:13px; opacity:.7;">mmHg</span>
       </div>
       <div class="measure-btn" style="cursor:default;">
-        <label for="inp-dia" style="font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--teal); display:block; cursor:pointer;">Diastolisch</label>
+        <label for="inp-dia" style="font-size:13px; font-weight:700; letter-spacing:.03em; text-transform:uppercase; color:var(--teal); display:block; cursor:pointer;">Diastolisch</label>
         <input id="inp-dia" type="number" inputmode="numeric" pattern="[0-9]*" min="30" max="200" placeholder="–"
           style="width:100%; border:none; background:transparent; font-size:26px; font-weight:800; color:var(--ink); text-align:center; outline:none; font-variant-numeric:tabular-nums; font-family:inherit; margin:4px 0; -moz-appearance:textfield; -webkit-appearance:none;">
-        <span style="font-size:10px; opacity:.6;">mmHg</span>
+        <span style="font-size:13px; opacity:.7;">mmHg</span>
       </div>
     </div>
     <button class="action-btn" id="btn-auswerten" style="display:none;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Werte auswerten</button>
