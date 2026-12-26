@@ -1,4 +1,4 @@
-const CACHE = 'bp-trainer-v18';
+const CACHE = 'bp-trainer-v19';
 const ASSETS = [
   './', './index.html', './manifest.json', './icon.svg',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png',
@@ -15,7 +15,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+      Promise.all(keys.filter((k) => k.startsWith('bp-trainer-v') && k !== CACHE).map(k => caches.delete(k)))
     )
   );
   self.clients.claim();
